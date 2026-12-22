@@ -109,7 +109,7 @@ pub fn rookmv(rookpos: u64, apieces: u64) -> u64 {
             break;
         }
     }
-    let rtmv u64;
+    let rtmv: u64 = 0;
     let rookshift: u64 = rookpos;
     while (rookshift & &nothfile) != 0 {
         if (rookshift << 1) ^ apieces != 0 {
@@ -120,7 +120,7 @@ pub fn rookmv(rookpos: u64, apieces: u64) -> u64 {
         }
     }
     let lftmv: u64 = 0;
-    let rookshift = rookpos;
+    let rookshift: u64 = rookpos;
     while (rookshift & &notafile) != 0 {
         if (rookshift >> 1) ^ apieces != 0{
             let lftmv = lftmv | (rookshift >> 1);
@@ -215,6 +215,6 @@ pub fn make_move(piece_type: str, bb: u64, pos_mov: u64, castling_rights: u8, si
 }
 
 pub fn unmake_move(prev_bb:u64, curr_bb: u64, prev_castling_rights: u8) -> u64, u8 {
-    let bb = prev_bb & curr_bb;
+    let bb = prev_bb;
     bb, prev_castling_rights
 }
