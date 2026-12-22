@@ -3,10 +3,10 @@ pub const bbafile: u64 = 72340172838076673;
 pub const bbhfile: u64 = 9259542123273814144;
 pub const bbgfile: u64 = 4629771061636907072;
 pub const bbbfile: u64 = 144680345676153346;
-pub const 8rank: u64 = 18374686479671623680;
-pub const 1rank: u64 = 255;
-pub const not1rank: u64 = !1rank;
-pub const not8rank: u64 = !8rank;
+pub const bb8rank: u64 = 18374686479671623680;
+pub const bb1rank: u64 = 255;
+pub const not1rank: u64 = !bb1rank;
+pub const not8rank: u64 = !bb8rank;
 pub const notafile: u64 = !bbafile;
 pub const nothfile: u64 = !bbhfile;
 pub const bbabfile: u64 = bbafile | bbbfile;
@@ -17,7 +17,7 @@ pub const notdlborder: u64 = not1rank & notafile;
 pub const notdrborder: u64 = not1rank & nothfile;
 pub const noturborder: u64 = not8rank & nothfile;
 pub const notulborder: u64 = not1rank & nothfile;
-let mvs_since_kngmv: u64 = 0;
+pub const mvs_since_kngmv: u64 = 0;
 
 pub fn kingmoves(kingpos: u64, ownside: u64) -> u64 {
     let kingpos_clip_file_h = kingpos & &nothfile;
@@ -89,47 +89,63 @@ pub fn bpawnmv(pawnpos: u64, wpieces: u64, ownside: u64) -> u64 {
 }
 
 pub fn rookmv(rookpos: u64, apieces: u64) -> u64 {
-    let upmv: u64 = 0;
-    let rookshift: u64 = rookpos;
-    while (rookshift & &not8rank)  != 0 {
-        if (rookshift << 8) ^ apieces != 0 {
-            let upmv = upmv | (rookshift << 8);
-            let rookshift = rookshift << 8;
-        } else {
-            break;
+    let mut upmv: u64 = 0;
+    let mut rookshift: u64 = rookpos;
+    let rookshiftup: u64 = loop {
+        if (rookshift & &not8rank) == 0 {
+            break upmv;
         }
-    }
-    let dwnmv: u64 = 0;
-    let rookshift: u64 = rookpos;
-    while (rookshift & &not1rank) != 0 {
-        if (rookshift >> 8) ^ apieces  != 0{
-            let downmv = downmv | (rookshift >> 8);
-            let rookshift = rookshift >> 8;
+        else if (rookshift << 8) ^ apieces != 0 {
+            rookshift = rookshift << 8;
+            upmv = upmv | rookshift;
+            println!("{}", rookshift);
         } else {
-            break;
+            break upmv;
         }
-    }
-    let rtmv: u64 = 0;
-    let rookshift: u64 = rookpos;
-    while (rookshift & &nothfile) != 0 {
-        if (rookshift << 1) ^ apieces != 0 {
-            let rtmv  = rtmv | (rookshift << 1); 
-            let rookshift = rookshift << 1;
+    };
+    let mut downmv: u64 = 0;
+    rookshift = rookpos;
+    let rookshiftdown: u64 = loop {
+        if (rookshift & &not8rank) == 0 {
+            break downmv;
+        }
+        else if (rookshift >> 8) ^ apieces != 0 {
+            rookshift = rookshift >> 8;
+            downmv = downmv | rookshift;
+            println!("{}", rookshift);
         } else {
-            break;
+            break downmv;
         }
-    }
-    let lftmv: u64 = 0;
-    let rookshift: u64 = rookpos;
-    while (rookshift & &notafile) != 0 {
-        if (rookshift >> 1) ^ apieces != 0{
-            let lftmv = lftmv | (rookshift >> 1);
-            let rookshift = rookshift >> 1;
+    };
+    let mut rtmv: u64 = 0;
+    rookshift = rookpos;
+    let rookshiftrt: u64 = loop {
+        if (rookshift & &nothfile) == 0 {
+            break rtmv;
+        }
+        else if (rookshift << 1) ^ apieces != 0 {
+            rookshift = rookshift << 1;
+            rtmv = rtmv | rookshift;
+            println!("{}", rookshift);
         } else {
-            break;
+            break rtmv;
         }
-    }
-    let posmov: u64 = upmv | dwnmv | rtmv | lftmv;
+    };
+    let mut lftmv: u64 = 0;
+    rookshift = rookpos;
+    let rookshiftlft: u64 = loop {
+        if (rookshift & &notafile) == 0 {
+            break lftmv;
+        }
+        else if (rookshift >> 1) ^ apieces != 0 {
+            rookshift = rookshift >> 1;
+            lftmv = lftmv | rookshift;
+            println!("{}", rookshift);
+        } else {
+            break lftmv;
+        }
+    };
+    let posmov: u64 = rookshiftup | rookshiftdown | rookshiftlft | rookshiftrt;
     posmov
 }
 
@@ -182,39 +198,39 @@ pub fn bishmv(bishpos: u64, apieces: u64) -> u64{
 }
 
 pub fn queenmv(qnpos: u64, apieces: u64) -> u64{
-    let straights: u64 = rookmv(&qnpos, &apieces);
-    let diags: u64 = bishmv(&qnpos, &apieces);
-    let posmov: u64 = rookmv | bishmv;
+    let straights: u64 = rookmv(qnpos, apieces);
+    let diags: u64 = bishmv(qnpos, apieces);
+    let posmov: u64 = straights | diags;
     posmov
 }
 
-pub fn make_move(piece_type: str, bb: u64, pos_mov: u64, castling_rights: u8, side: bool) -> u64, u8 {
-    if piece_type == "king" & side == true{
+pub fn make_move(piece_type: &str, mut bb: u64, pos_mov: u64, mut castling_rights: u8, side: bool) -> (u64, u8) {
+    if piece_type == "king" && side == true{
         castling_rights = 0b00111111 & castling_rights;
         let bb = bb ^ pos_mov;
-    }else if piece_type == "king" & side == false{
+    }else if piece_type == "king" && side == false{
         castling_rights = 0b11111100 & castling_rights;
         let bb = bb ^ pos_mov;
-    } else if piece_type == "queen_rook" & side == true {
+    } else if piece_type == "queen_rook" && side == true {
         castling_rights = 0b01111111 & castling_rights;
         let bb = bb ^ pos_mov;
-    } else if piece_type == "queen_rook" & side == false{
+    } else if piece_type == "queen_rook" && side == false{
         castling_rights = 0b11111101 & castling_rights;
         let bb = bb ^ pos_mov;
-    }else if piece_type == "king_rook" & side == true {
+    }else if piece_type == "king_rook" && side == true {
         castling_rights = 0b10111111; & castling_rights;
         let bb = bb ^ pos_mov;
-    } else if piece_type == "king_rook" & side == false {
+    } else if piece_type == "king_rook" && side == false {
         castling_rights = 0b11111110 & castling_rights;
         let bb = bb ^ pos_mov;
     }else {
         bb = bb ^ pos_mov;
     }
 
-    bb, castling_rights
+    (bb, castling_rights)
 }
 
-pub fn unmake_move(prev_bb:u64, curr_bb: u64, prev_castling_rights: u8) -> u64, u8 {
+pub fn unmake_move(prev_bb:u64, curr_bb: u64, prev_castling_rights: u8) -> (u64, u8) {
     let bb = prev_bb;
-    bb, prev_castling_rights
+    (bb, prev_castling_rights)
 }

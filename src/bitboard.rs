@@ -13,8 +13,8 @@ pub fn print_bitboard(bitboard: u64) {
 
 //struct to represent board
 pub struct Board {
-    pub wpieces: [u64; 6],
-    pub bpieces: [u64; 6],
+    pub wpieces: [u64; 7],
+    pub bpieces: [u64; 7],
     pub side: bool,
 //    turn: bool,
 //    epSquare: u64,
