@@ -88,59 +88,94 @@ pub fn bpawnmv(pawnpos: u64, wpieces: u64, ownside: u64) -> u64 {
     bpawn_valid
 }
 
-pub fn rookmv(rookpos: u64, apieces: u64) -> u64 {
+pub fn rookmv(rookpos: u64, apieces: u64, oside: u64) -> u64 {
+    let mut mask: u64 = 18374686479671623680;
+    let row: u64 = loop {
+        if mask & rookpos == 0 {
+            mask = mask >> 8;
+        } else {
+            break mask;
+            //println!("{}", mask);
+        }
+    };
+
+    let mut mask: u64 = 9259542123273814144;
+    let column: u64 = loop {
+        if mask & rookpos != 0 {
+            break mask;
+        } else {
+            mask = mask >> 1;
+        }
+    };
+
     let mut upmv: u64 = 0;
     let mut rookshift: u64 = rookpos;
     let rookshiftup: u64 = loop {
         if (rookshift & &not8rank) == 0 {
             break upmv;
         }
-        else if (rookshift << 8) ^ apieces != 0 {
+        else if (rookshift << 8) ^ (apieces & column) != 0 {
             rookshift = rookshift << 8;
             upmv = upmv | rookshift;
-            println!("{}", rookshift);
+        }else if (rookshift << 8) ^ (oside & column) == 0{ 
+            rookshift = rookshift << 8;
+            upmv = upmv | rookshift;
+            break upmv;
         } else {
             break upmv;
         }
     };
+
     let mut downmv: u64 = 0;
     rookshift = rookpos;
     let rookshiftdown: u64 = loop {
         if (rookshift & &not8rank) == 0 {
             break downmv;
         }
-        else if (rookshift >> 8) ^ apieces != 0 {
+        else if (rookshift >> 8) ^ (apieces & column) != 0 {
             rookshift = rookshift >> 8;
             downmv = downmv | rookshift;
-            println!("{}", rookshift);
+        } else if (rookshift >> 8) ^ (oside & column) == 0{ 
+            rookshift = rookshift >> 8;
+            downmv = downmv | rookshift;
+            break downmv;
         } else {
             break downmv;
         }
     };
+
     let mut rtmv: u64 = 0;
     rookshift = rookpos;
     let rookshiftrt: u64 = loop {
         if (rookshift & &nothfile) == 0 {
             break rtmv;
         }
-        else if (rookshift << 1) ^ apieces != 0 {
+        else if (rookshift << 1) ^ (apieces & row) != 0 {
             rookshift = rookshift << 1;
             rtmv = rtmv | rookshift;
-            println!("{}", rookshift);
+        } else if (rookshift << 1) ^ (oside & row) == 0{ 
+            rookshift = rookshift << 1;
+            rtmv = rtmv | rookshift;
+            break rtmv;
         } else {
             break rtmv;
         }
     };
+
     let mut lftmv: u64 = 0;
     rookshift = rookpos;
     let rookshiftlft: u64 = loop {
         if (rookshift & &notafile) == 0 {
             break lftmv;
         }
-        else if (rookshift >> 1) ^ apieces != 0 {
+        else if (rookshift >> 1) ^ (apieces & row) != 0 {
             rookshift = rookshift >> 1;
             lftmv = lftmv | rookshift;
-            println!("{}", rookshift);
+        } 
+        else if (rookshift >> 1) ^ (oside & row) == 0{ 
+            rookshift = rookshift >> 1;
+            lftmv = lftmv | rookshift;
+            break lftmv;
         } else {
             break lftmv;
         }
@@ -197,8 +232,8 @@ pub fn bishmv(bishpos: u64, apieces: u64) -> u64{
     posmov
 }
 
-pub fn queenmv(qnpos: u64, apieces: u64) -> u64{
-    let straights: u64 = rookmv(qnpos, apieces);
+pub fn queenmv(qnpos: u64, apieces: u64, oside: u64) -> u64{
+    let straights: u64 = rookmv(qnpos, apieces, oside);
     let diags: u64 = bishmv(qnpos, apieces);
     let posmov: u64 = straights | diags;
     posmov

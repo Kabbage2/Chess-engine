@@ -13,7 +13,8 @@ fn main() {
     let apiecesbb = mn_board.concat_apieces();
 
     //bitboard::print_bitboard(movegenerator::bpawnmv(mn_board.bpieces[bitboard::Pieces::PAWN], wpiecesbb, bpiecesbb));
-    bitboard::print_bitboard(movegenerator::rookmv(140737488355328, 0));
+    bitboard::print_bitboard(movegenerator::rookmv(140737488355328, 17594333528064, 17592186044416));
+    //bitboard::print_bitboard(17594333528064);
 }
 
 /*fn black_castling(kingpos: u64, castling_rights: u8, ownside: u64) -> u64 {
